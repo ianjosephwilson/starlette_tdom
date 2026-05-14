@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from string.templatelib import Template
+from typing import Any
 
 from starlette.applications import Starlette
 from starlette.responses import PlainTextResponse, HTMLResponse
@@ -32,6 +33,10 @@ class TdomTemplates:
 
     to_html: Callable[[Template, ProcessContext|None], str] = field(default_factory=lambda: html)
 
+    #
+    # A lot of monkey seeing and monkey doing without monkey knowing what they doing here
+    # but sees it is OK for now.
+    #
     def TemplateResponse(self,
         request: Request,
         template: Template,
@@ -53,6 +58,6 @@ def get_tdom_ctx_value() -> TdomCtxValue:
     else:
         return ctx
 
-def url_for(name: str) -> str:
+def url_for(name: str, **path_params: Any) -> str:
     # @TODO: Probably not effecient and not the correct args.
-    return get_tdom_ctx_value().request.url_for(name)
+    return get_tdom_ctx_value().request.url_for(name, **path_params)
